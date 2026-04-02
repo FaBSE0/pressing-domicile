@@ -1,0 +1,130 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import DevisForm from '../../components/forms/DevisForm.astro';
+import { PRESTATAIRES } from '../../lib/data/prestataires';
+
+const app  = PRESTATAIRES.find(p => p.slug === 'washapp')!;
+const cesu = PRESTATAIRES.find(p => p.slug === 'cesu-repasseuse')!;
+
+const criteria = [
+  { label: 'Coût réel',             app: '5-8€/pièce',      cesu: '5-7,50€/h net', winner: 'tie' },
+  { label: 'Pressing (nettoyage)',   app: '✅ Oui',           cesu: '❌ Non',         winner: 'app' },
+  { label: 'Repassage à domicile',   app: '⚠️ Selon villes', cesu: '✅ Oui',         winner: 'cesu' },
+  { label: 'Réservation',           app: '📱 En ligne 24/7', cesu: '📞 Par tel/SMS', winner: 'app' },
+  { label: 'Relation personnalisée', app: '⚠️ Anonyme',      cesu: '✅ Fidélisation',winner: 'cesu' },
+  { label: 'Crédit impôt 50%',      app: '❌ Non',           cesu: '✅ Oui',         winner: 'cesu' },
+  { label: 'Suivi de commande',      app: '✅ Temps réel',    cesu: '❌ Non',         winner: 'app' },
+  { label: 'Disponibilité urgence',  app: '✅ 2h',            cesu: '⚠️ Sous 48h',   winner: 'app' },
+];
+---
+
+<PageLayout
+  title="Repasseuse à Domicile vs Application Pressing : Comparatif Complet 2024"
+  description="Repasseuse indépendante (CESU) ou application pressing (Washapp, Presso) ? Comparatif coût, praticité, qualité. Notre guide pour choisir selon votre profil."
+  canonical="https://pressing-domicile.fr/comparatifs/repasseuse-vs-application/"
+  heroTitle="Repasseuse à domicile vs Application"
+  heroSubtitle="Service humain et personnalisé ou digital et instantané ? On compare les deux approches pour vous aider à choisir selon votre mode de vie."
+  heroBadge="🏠 Guide pratique"
+  breadcrumbs={[
+    { label: 'Accueil',      href: '/' },
+    { label: 'Comparatifs', href: '/comparatifs/' },
+    { label: 'Repasseuse vs Application', href: '/comparatifs/repasseuse-vs-application/' },
+  ]}
+>
+
+  <section class="section">
+    <div class="container-site">
+
+      <!-- Profils utilisateurs -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div class="card-premium p-8">
+          <div class="text-3xl mb-3">📱</div>
+          <h2 class="font-display text-xl font-bold text-primary mb-3">L'application pressing</h2>
+          <p class="text-text-muted text-sm mb-4">Idéal pour le CSP+ pressé, qui veut tout gérer depuis son téléphone sans contrainte relationnelle.</p>
+          <ul class="space-y-2">
+            {app.avantages.map(a => (
+              <li class="text-sm text-text-muted flex gap-2"><span class="text-secondary font-bold">✓</span>{a}</li>
+            ))}
+          </ul>
+          <div class="mt-6 pt-4 border-t border-pearl-200 font-semibold text-secondary text-sm">{app.prixMoyen}</div>
+        </div>
+        <div class="card-premium p-8">
+          <div class="text-3xl mb-3">🧺</div>
+          <h2 class="font-display text-xl font-bold text-primary mb-3">La repasseuse CESU</h2>
+          <p class="text-text-muted text-sm mb-4">Idéal pour la famille qui a du volume hebdomadaire et veut un service de confiance à tarif net très bas.</p>
+          <ul class="space-y-2">
+            {cesu.avantages.map(a => (
+              <li class="text-sm text-text-muted flex gap-2"><span class="text-secondary font-bold">✓</span>{a}</li>
+            ))}
+          </ul>
+          <div class="mt-6 pt-4 border-t border-pearl-200 font-semibold text-secondary text-sm">{cesu.prixMoyen}</div>
+        </div>
+      </div>
+
+      <!-- Tableau comparatif -->
+      <h2 class="section-title mb-6">Comparaison détaillée</h2>
+      <div class="overflow-x-auto rounded-2xl shadow-soft border border-pearl-200 mb-12">
+        <table class="w-full text-sm" aria-label="Comparatif repasseuse vs application">
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4" scope="col">Critère</th>
+              <th class="text-center p-4" scope="col">Application (Washapp…)</th>
+              <th class="text-center p-4" scope="col">Repasseuse CESU</th>
+            </tr>
+          </thead>
+          <tbody>
+            {criteria.map((row, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4 font-medium text-primary">{row.label}</td>
+                <td class:list={['p-4 text-center text-sm', row.winner === 'app' ? 'font-semibold text-secondary' : 'text-text-muted']}>
+                  {row.app}{row.winner === 'app' && ' 🏆'}
+                </td>
+                <td class:list={['p-4 text-center text-sm', row.winner === 'cesu' ? 'font-semibold text-secondary' : 'text-text-muted']}>
+                  {row.cesu}{row.winner === 'cesu' && ' 🏆'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Verdict par profil -->
+      <h2 class="section-title mb-6">Quel profil êtes-vous ?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {[
+          {
+            profil: '👔 Cadre solo',
+            recommande: 'Application',
+            raison: 'Volume limité, urgences fréquentes, pas de crédit impôt optimisé. Washapp ou Presso sont parfaits.',
+          },
+          {
+            profil: '👨‍👩‍👧 Famille active',
+            recommande: 'CESU',
+            raison: 'Volume hebdomadaire important + crédit impôt = coût réel imbattable. 4-6€/h net pour le repassage.',
+          },
+          {
+            profil: '🎭 Besoins mixtes',
+            recommande: 'Les deux',
+            raison: 'CESU pour le linge courant, application pour les pièces délicates ou les urgences.',
+          },
+        ].map(item => (
+          <div class="card p-6">
+            <div class="text-2xl mb-3">{item.profil.split(' ')[0]}</div>
+            <h3 class="font-semibold text-primary mb-1">{item.profil.split(' ').slice(1).join(' ')}</h3>
+            <div class="badge-premium mb-3">→ {item.recommande}</div>
+            <p class="text-text-muted text-xs leading-relaxed">{item.raison}</p>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section-muted">
+    <div class="container-site max-w-2xl">
+      <h2 class="section-title text-center mb-8">Obtenez un devis gratuit</h2>
+      <DevisForm />
+    </div>
+  </section>
+
+</PageLayout>

@@ -1,0 +1,18 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import DevisForm from '../components/forms/DevisForm.astro';
+---
+<PageLayout
+  title="Devis Gratuit Pressing & Repassage à Domicile — PressingDomicile.fr"
+  description="Obtenez un devis gratuit pour votre pressing ou repassage à domicile. Réponse sous 24h, sans engagement."
+  canonical="https://pressing-domicile.fr/devis/"
+  heroTitle="Devis gratuit"
+  heroSubtitle="Remplissez le formulaire — les prestataires de votre secteur vous contactent sous 24h."
+  breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Devis gratuit', href: '/devis/' }]}
+>
+  <section class="section">
+    <div class="container-site max-w-2xl">
+      <DevisForm />
+    </div>
+  </section>
+</PageLayout>
