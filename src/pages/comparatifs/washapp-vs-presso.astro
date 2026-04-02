@@ -1,0 +1,131 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import DevisForm from '../../components/forms/DevisForm.astro';
+import { PRESTATAIRES } from '../../lib/data/prestataires';
+
+const washapp = PRESTATAIRES.find(p => p.slug === 'washapp')!;
+const presso  = PRESTATAIRES.find(p => p.slug === 'presso')!;
+
+const criteria = [
+  { label: 'Délai de collecte',   washapp: '2h',           presso: '24h',      winner: 'washapp' },
+  { label: 'Délai de livraison',  washapp: '24-48h',       presso: '24h',      winner: 'tie' },
+  { label: 'Prix moyen',          washapp: '6€/pièce',     presso: '5€/pièce', winner: 'presso' },
+  { label: 'Application mobile',  washapp: '✅ Excellente', presso: '✅ Bonne', winner: 'washapp' },
+  { label: 'Suivi en temps réel', washapp: '✅ Oui',       presso: '✅ Oui',   winner: 'tie' },
+  { label: 'Couverture France',   washapp: '15+ villes',   presso: '20+ villes',winner: 'presso' },
+  { label: 'Note utilisateurs',   washapp: '4.2/5',        presso: '4.0/5',    winner: 'washapp' },
+];
+---
+
+<PageLayout
+  title="Washapp vs Presso : Quel Service de Pressing Choisir en 2024 ?"
+  description="Comparatif complet Washapp vs Presso : tarifs, délais, disponibilité, qualité. Quel est le meilleur service de pressing à domicile en France ? Notre verdict."
+  canonical="https://pressing-domicile.fr/comparatifs/washapp-vs-presso/"
+  heroTitle="Washapp vs Presso"
+  heroSubtitle="Comparatif complet des deux leaders du pressing à domicile en France. Tarifs, délais, disponibilité — notre verdict."
+  heroBadge="⚔️ Comparatif 2024"
+  breadcrumbs={[
+    { label: 'Accueil',      href: '/' },
+    { label: 'Comparatifs', href: '/comparatifs/' },
+    { label: 'Washapp vs Presso', href: '/comparatifs/washapp-vs-presso/' },
+  ]}
+>
+
+  <section class="section">
+    <div class="container-site">
+
+      <!-- Score cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        {[washapp, presso].map(p => (
+          <div class="card-premium p-8">
+            <div class="flex items-start justify-between mb-4">
+              <h2 class="font-display text-2xl font-bold text-primary">{p.nom}</h2>
+              <span class="badge-premium text-lg font-bold">{p.noteMoyenne}/5</span>
+            </div>
+            <p class="text-text-muted text-sm mb-6">{p.description}</p>
+            <div class="space-y-3">
+              <div>
+                <p class="text-xs font-semibold text-primary mb-2 uppercase tracking-wide">Points forts</p>
+                <ul class="space-y-1">
+                  {p.avantages.map(a => (
+                    <li class="text-sm text-text-muted flex gap-2"><span class="text-secondary font-bold">✓</span>{a}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-primary mb-2 uppercase tracking-wide">Limites</p>
+                <ul class="space-y-1">
+                  {p.inconvenients.map(inc => (
+                    <li class="text-sm text-text-muted flex gap-2"><span class="text-red-400">×</span>{inc}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div class="mt-6 pt-6 border-t border-pearl-200 font-semibold text-secondary">
+              {p.prixMoyen}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Tableau comparatif -->
+      <h2 class="section-title mb-6">Comparaison critère par critère</h2>
+      <div class="overflow-x-auto rounded-2xl shadow-soft border border-pearl-200">
+        <table class="w-full text-sm" aria-label="Comparatif Washapp vs Presso">
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4" scope="col">Critère</th>
+              <th class="text-center p-4" scope="col">Washapp</th>
+              <th class="text-center p-4" scope="col">Presso</th>
+            </tr>
+          </thead>
+          <tbody>
+            {criteria.map((row, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4 font-medium text-primary">{row.label}</td>
+                <td class:list={['p-4 text-center', row.winner === 'washapp' ? 'font-semibold text-secondary' : 'text-text-muted']}>
+                  {row.washapp}
+                  {row.winner === 'washapp' && <span class="ml-1 text-xs">🏆</span>}
+                </td>
+                <td class:list={['p-4 text-center', row.winner === 'presso' ? 'font-semibold text-secondary' : 'text-text-muted']}>
+                  {row.presso}
+                  {row.winner === 'presso' && <span class="ml-1 text-xs">🏆</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Verdict -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card p-6 border-l-4 border-secondary">
+          <h3 class="font-display font-bold text-lg text-primary mb-3">Choisissez Washapp si…</h3>
+          <ul class="space-y-2 text-sm text-text-muted">
+            <li class="flex gap-2"><span class="text-secondary">→</span>Vous avez besoin d'une collecte urgente (en 2h)</li>
+            <li class="flex gap-2"><span class="text-secondary">→</span>La qualité de l'app mobile est importante pour vous</li>
+            <li class="flex gap-2"><span class="text-secondary">→</span>Vous êtes à Paris, Lyon ou Marseille</li>
+          </ul>
+        </div>
+        <div class="card p-6 border-l-4 border-navy-300">
+          <h3 class="font-display font-bold text-lg text-primary mb-3">Choisissez Presso si…</h3>
+          <ul class="space-y-2 text-sm text-text-muted">
+            <li class="flex gap-2"><span class="text-navy-400">→</span>Le prix est votre priorité</li>
+            <li class="flex gap-2"><span class="text-navy-400">→</span>Vous planifiez à l'avance (24h suffisent)</li>
+            <li class="flex gap-2"><span class="text-navy-400">→</span>Vous êtes dans une ville moyenne</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Devis -->
+  <section class="section-muted">
+    <div class="container-site max-w-2xl">
+      <h2 class="section-title text-center mb-8">Comparez les devis dans votre ville</h2>
+      <DevisForm />
+    </div>
+  </section>
+
+</PageLayout>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { VILLES } from '../../lib/data/villes';
+import { formatPopulation } from '../../lib/utils/format';
+---
+
+<BaseLayout
+  title="Pressing & Repassage à Domicile par Ville — PressingDomicile.fr"
+  description="Trouvez un service de pressing et repassage à domicile dans votre ville. Comparatif et devis gratuit dans les 30 plus grandes villes de France."
+  canonical="https://pressing-domicile.fr/villes/"
+>
+
+  <section class="hero-gradient text-white py-14">
+    <div class="container-site">
+      <h1 class="page-title text-white mb-4">Pressing à domicile par ville</h1>
+      <p class="text-white/80 text-lg max-w-2xl">
+        Disponible dans les 30 plus grandes villes françaises. Sélectionnez votre ville pour comparer les prestataires et obtenir un devis gratuit.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {VILLES.map(ville => (
+          <a href={`/villes/${ville.slug}/`} class="card-hover p-5 group">
+            <div class="flex items-start justify-between mb-2">
+              <h2 class="font-display font-semibold text-primary group-hover:text-secondary transition-colors">
+                {ville.nom}
+              </h2>
+              <span class="badge-navy text-xs">{ville.departement}</span>
+            </div>
+            <p class="text-text-muted text-xs">{formatPopulation(ville.population)}</p>
+            <div class="mt-4 text-secondary text-xs font-medium group-hover:underline">
+              Voir les services →
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

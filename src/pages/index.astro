@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DevisForm from '../components/forms/DevisForm.astro';
+import { VILLES } from '../lib/data/villes';
+import { SERVICES } from '../lib/data/services';
+import { PRESTATAIRES } from '../lib/data/prestataires';
+import { formatVillePrep } from '../lib/utils/format';
+
+const metaTitle = 'Pressing & Repassage à Domicile — Comparatif & Devis Gratuit | PressingDomicile.fr';
+const metaDesc  = 'Trouvez le meilleur service de pressing et repassage à domicile près de chez vous. Comparatif Washapp, Presso, CESU. Devis gratuit, collecte rapide dans toute la France.';
+
+const faq = [
+  {
+    q: "Quel est le prix moyen d'un pressing à domicile ?",
+    a: "Le prix varie selon le service : de 5€/pièce pour du pressing classique jusqu'à 80€ pour l'entretien d'une robe de mariée. La plupart des services de collecte à domicile pratiquent des tarifs entre 5€ et 25€ par vêtement.",
+  },
+  {
+    q: "Quelle est la différence entre Washapp et Presso ?",
+    a: "Washapp propose une collecte en 2h avec suivi en temps réel, idéal pour les urgences. Presso mise sur la livraison en 24h à tarif légèrement moins élevé. Les deux sont disponibles dans les grandes villes françaises.",
+  },
+  {
+    q: "Est-ce que le CESU pour une repasseuse revient moins cher ?",
+    a: "Oui, avec le crédit d'impôt de 50%, une repasseuse à domicile payée 12€/h ne vous coûte réellement que 6€/h net. C'est la solution la plus économique pour le repassage régulier.",
+  },
+  {
+    q: "Dans quelles villes sont disponibles ces services ?",
+    a: "Les grandes plateformes (Washapp, Presso) couvrent les 30+ plus grandes villes françaises. Les repasseuses indépendantes via CESU sont disponibles partout en France.",
+  },
+  {
+    q: "Comment fonctionne la mise en relation ?",
+    a: "Remplissez notre formulaire de devis gratuit avec votre code postal et le service souhaité. Nous vous mettons en contact avec les prestataires disponibles dans votre secteur sous 24h.",
+  },
+];
+
+const websiteSchema = {
+  name: 'PressingDomicile.fr',
+  url: 'https://pressing-domicile.fr',
+  description: metaDesc,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://pressing-domicile.fr/search?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const faqSchema = {
+  mainEntity: faq.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={metaTitle}
+  description={metaDesc}
+  schema={[
+    { type: 'WebSite', data: websiteSchema },
+    { type: 'FAQPage', data: faqSchema },
+  ]}
+>
+
+  <!-- ── HERO ─────────────────────────────────────────────────── -->
+  <section class="hero-gradient text-white py-20 md:py-28" aria-labelledby="hero-title">
+    <div class="container-site">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+        <div class="animate-fade-in">
+          <span class="badge bg-secondary/20 text-secondary border-secondary/30 mb-6">
+            🇫🇷 Comparateur #1 en France
+          </span>
+          <h1 id="hero-title" class="font-display text-4xl md:text-5xl lg:text-display-lg font-bold text-white leading-tight mb-6">
+            Pressing & repassage<br/>
+            <span class="text-secondary">à domicile</span><br/>
+            sans vous déplacer
+          </h1>
+          <p class="text-white/80 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">
+            Comparez Washapp, Presso, repasseuses CESU et pressings traditionnels.
+            Devis gratuit en 2 minutes, collecte dès le lendemain.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <a href="#devis" class="btn-secondary btn-lg">
+              Devis gratuit →
+            </a>
+            <a href="/comparatifs/washapp-vs-presso/" class="btn-outline btn-lg border-white/30 text-white hover:bg-white hover:text-primary">
+              Voir les comparatifs
+            </a>
+          </div>
+          <div class="mt-8 flex items-center gap-6 text-white/60 text-sm">
+            <span>✓ 100% gratuit</span>
+            <span>✓ Sans engagement</span>
+            <span>✓ Réponse sous 24h</span>
+          </div>
+        </div>
+
+        <!-- Formulaire hero -->
+        <div id="devis" class="animate-slide-up">
+          <DevisForm compact />
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ─────────────────────────────────────────────────── -->
+  <section class="bg-white border-b border-pearl-200 py-10" aria-label="Chiffres clés">
+    <div class="container-site">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        {[
+          { value: '30+', label: 'Villes couvertes' },
+          { value: '4',   label: 'Prestataires comparés' },
+          { value: '6',   label: 'Services disponibles' },
+          { value: '24h', label: 'Délai de réponse' },
+        ].map(stat => (
+          <div>
+            <div class="font-display text-3xl font-bold text-secondary mb-1">{stat.value}</div>
+            <div class="text-text-muted text-sm">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SERVICES ──────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="services-title">
+    <div class="container-site">
+      <div class="text-center mb-12">
+        <h2 id="services-title" class="section-title mb-4">Nos services</h2>
+        <span class="accent-line mx-auto"></span>
+        <p class="section-subtitle mx-auto">
+          Du pressing express à l'entretien de costumes — trouvez le service adapté à vos besoins.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {SERVICES.map(service => (
+          <a href={`/services/${service.slug}/`} class="card-hover p-6 group">
+            <div class="w-12 h-12 bg-navy-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-secondary/10 transition-colors">
+              <svg class="w-6 h-6 text-primary group-hover:text-secondary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-lg text-primary mb-2 group-hover:text-secondary transition-colors">
+              {service.nom}
+            </h3>
+            <p class="text-text-muted text-sm leading-relaxed mb-4">{service.description}</p>
+            <span class="badge-premium">{service.prixMin}€ – {service.prixMax}€</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMMENT ÇA MARCHE ─────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby="how-title">
+    <div class="container-site">
+      <div class="text-center mb-12">
+        <h2 id="how-title" class="section-title mb-4">Comment ça marche ?</h2>
+        <span class="accent-line mx-auto"></span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {[
+          {
+            step: '1',
+            title: 'Remplissez le formulaire',
+            desc: 'Indiquez votre code postal et le service souhaité. 2 minutes suffisent.',
+          },
+          {
+            step: '2',
+            title: 'Recevez des devis',
+            desc: 'Les prestataires disponibles dans votre secteur vous contactent sous 24h.',
+          },
+          {
+            step: '3',
+            title: 'Choisissez et profitez',
+            desc: 'Comparez les offres et choisissez. Collecte ou intervention à domicile.',
+          },
+        ].map(item => (
+          <div class="flex gap-5">
+            <div class="w-12 h-12 bg-secondary text-primary font-display font-bold text-xl rounded-2xl flex items-center justify-center shrink-0">
+              {item.step}
+            </div>
+            <div>
+              <h3 class="font-semibold text-primary mb-2">{item.title}</h3>
+              <p class="text-text-muted text-sm leading-relaxed">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPARATIF RAPIDE ─────────────────────────────────────── -->
+  <section class="section" aria-labelledby="comparatif-title">
+    <div class="container-site">
+      <div class="text-center mb-12">
+        <h2 id="comparatif-title" class="section-title mb-4">Comparatif des solutions</h2>
+        <span class="accent-line mx-auto"></span>
+        <p class="section-subtitle mx-auto">Quelle solution correspond le mieux à votre situation ?</p>
+      </div>
+      <div class="overflow-x-auto rounded-2xl shadow-soft border border-pearl-200">
+        <table class="w-full text-sm" aria-label="Comparatif pressing domicile">
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4 font-semibold" scope="col">Solution</th>
+              <th class="text-center p-4 font-semibold" scope="col">Tarif</th>
+              <th class="text-center p-4 font-semibold" scope="col">Délai</th>
+              <th class="text-center p-4 font-semibold" scope="col">Livraison</th>
+              <th class="text-center p-4 font-semibold hidden md:table-cell" scope="col">Disponibilité</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRESTATAIRES.map((p, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4 font-medium text-primary">{p.nom}</td>
+                <td class="p-4 text-center text-text-muted">{p.prixMoyen}</td>
+                <td class="p-4 text-center">
+                  {p.type === 'app' ? (
+                    <span class="badge-success">24-48h</span>
+                  ) : p.type === 'physique' ? (
+                    <span class="badge-navy">2-3 jours</span>
+                  ) : (
+                    <span class="badge-premium">Flexible</span>
+                  )}
+                </td>
+                <td class="p-4 text-center">
+                  {p.type === 'app' ? '✅' : p.type === 'physique' ? '❌' : '✅'}
+                </td>
+                <td class="p-4 text-center hidden md:table-cell text-text-muted">
+                  {p.type === 'app' ? 'Grandes villes' : p.type === 'physique' ? 'Partout' : 'Partout'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-6 text-center">
+        <a href="/comparatifs/" class="btn-outline">Voir tous les comparatifs détaillés →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VILLES ─────────────────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby="villes-title">
+    <div class="container-site">
+      <div class="text-center mb-12">
+        <h2 id="villes-title" class="section-title mb-4">Disponible dans 30 villes</h2>
+        <span class="accent-line mx-auto"></span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {VILLES.map(ville => (
+          <a
+            href={`/villes/${ville.slug}/`}
+            class="flex items-center justify-center px-4 py-3 rounded-xl bg-white border border-pearl-200 text-sm font-medium text-primary hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 shadow-soft hover:shadow-medium"
+          >
+            {ville.nom}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ───────────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container-site max-w-3xl">
+      <div class="text-center mb-12">
+        <h2 id="faq-title" class="section-title mb-4">Questions fréquentes</h2>
+        <span class="accent-line mx-auto"></span>
+      </div>
+      <div class="space-y-4">
+        {faq.map((item, i) => (
+          <details class="card group" id={`faq-${i}`}>
+            <summary class="flex items-center justify-between p-6 cursor-pointer list-none font-semibold text-primary hover:text-secondary transition-colors">
+              <span>{item.q}</span>
+              <svg class="w-5 h-5 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+            <div class="px-6 pb-6 text-text-muted text-sm leading-relaxed border-t border-pearl-200 pt-4">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA FINAL ─────────────────────────────────────────────── -->
+  <section class="hero-gradient text-white py-16" aria-labelledby="cta-title">
+    <div class="container-site text-center">
+      <h2 id="cta-title" class="font-display text-3xl md:text-4xl font-bold text-white mb-4">
+        Prêt à gagner du temps ?
+      </h2>
+      <p class="text-white/80 text-lg mb-8 max-w-xl mx-auto">
+        Devis gratuit en 2 minutes. Nos prestataires vous recontactent sous 24h.
+      </p>
+      <a href="#devis" class="btn-secondary btn-lg">
+        Obtenir mon devis gratuit →
+      </a>
+    </div>
+  </section>
+
+</BaseLayout>

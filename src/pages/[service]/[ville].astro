@@ -1,0 +1,251 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import DevisForm from '../../components/forms/DevisForm.astro';
+import { SERVICES } from '../../lib/data/services';
+import { VILLES } from '../../lib/data/villes';
+import { PRESTATAIRES } from '../../lib/data/prestataires';
+import { getVilleServiceMeta } from '../../lib/seo/meta';
+import { formatVillePrep, formatPrix } from '../../lib/utils/format';
+
+// Génère les 180 pages (6 services × 30 villes)
+export function getStaticPaths() {
+  return SERVICES.flatMap(service =>
+    VILLES.map(ville => ({
+      params: { service: service.slug, ville: ville.slug },
+      props: { service, ville },
+    }))
+  );
+}
+
+const { service, ville } = Astro.props;
+const meta = getVilleServiceMeta(ville, service);
+const prep = formatVillePrep(ville.nom);
+
+const faq = [
+  {
+    q: `Quel est le prix du ${service.nom.toLowerCase()} ${prep} ?`,
+    a: `Le tarif pour du ${service.nom.toLowerCase()} ${prep} varie entre ${service.prixMin}€ et ${service.prixMax}€ selon le prestataire et le type de vêtements. Certains services proposent des forfaits mensuels avantageux. Remplissez notre formulaire pour obtenir un devis précis.`,
+  },
+  {
+    q: `Quel est le meilleur service de ${service.nom.toLowerCase()} ${prep} ?`,
+    a: `Les avis varient selon vos priorités. Washapp est idéal pour les urgences (collecte en 2h). Presso offre un bon rapport qualité-prix en 24h. Le CESU reste la solution la plus économique avec le crédit d'impôt de 50%.`,
+  },
+  {
+    q: `Peut-on bénéficier d'un crédit d'impôt pour le ${service.nom.toLowerCase()} ${prep} ?`,
+    a: `Oui, les services à la personne (repassage à domicile notamment) donnent droit au crédit d'impôt de 50% dans le cadre du CESU. Cela divise le coût réel par deux.`,
+  },
+  {
+    q: `Combien de temps faut-il pour un ${service.nom.toLowerCase()} ${prep} ?`,
+    a: `Les services de collecte ${prep} proposent généralement un retour de vos vêtements sous 24 à 48h. Pour les repasseuses à domicile, le délai dépend du planning et de la quantité de linge.`,
+  },
+  {
+    q: `Comment obtenir un devis pour du ${service.nom.toLowerCase()} ${prep} ?`,
+    a: `Remplissez notre formulaire gratuit ci-dessous avec votre code postal et le service souhaité. Les prestataires disponibles ${prep} vous contacteront sous 24h avec une offre personnalisée.`,
+  },
+];
+
+const serviceSchema = {
+  name: `${service.nom} à ${ville.nom}`,
+  description: meta.description,
+  areaServed: {
+    '@type': 'City',
+    name: ville.nom,
+  },
+  provider: {
+    '@type': 'LocalBusiness',
+    name: 'PressingDomicile.fr',
+    url: 'https://pressing-domicile.fr',
+  },
+  url: meta.canonical,
+};
+
+const faqSchema = {
+  mainEntity: faq.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<PageLayout
+  title={meta.title}
+  description={meta.description}
+  canonical={meta.canonical}
+  heroTitle={`${service.nom} à ${ville.nom}`}
+  heroSubtitle={`Comparez les meilleurs services de ${service.nom.toLowerCase()} ${prep}. Devis gratuit, prestataires vérifiés, collecte disponible.`}
+  heroBadge={`📍 ${ville.nom} (${ville.departement})`}
+  breadcrumbs={[
+    { label: 'Accueil',           href: '/' },
+    { label: service.nom,         href: `/services/${service.slug}/` },
+    { label: ville.nom,           href: `/${service.slug}/${ville.slug}/` },
+  ]}
+  schema={[
+    { type: 'Service', data: serviceSchema },
+    { type: 'FAQPage', data: faqSchema },
+  ]}
+>
+
+  <!-- ── INTRO + DEVIS ──────────────────────────────────────── -->
+  <section class="section">
+    <div class="container-site">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+        <!-- Contenu principal -->
+        <div class="lg:col-span-2">
+          <h2 class="section-title mb-4">
+            Pourquoi choisir un service de {service.nom.toLowerCase()} {prep} ?
+          </h2>
+          <span class="accent-line"></span>
+          <div class="prose prose-sm text-text-muted space-y-4 mt-6">
+            <p>
+              {prep.charAt(0).toUpperCase() + prep.slice(1)}, les actifs et familles CSP+ cherchent de plus en plus
+              à déléguer les tâches chronophages comme le pressing et le repassage.
+              Le {service.nom.toLowerCase()} à domicile répond à ce besoin avec des services de collecte, traitement et livraison directement chez vous.
+            </p>
+            <p>
+              Que vous optiez pour une application comme Washapp ou Presso, ou pour une repasseuse
+              indépendante via le CESU, vous gagnez en moyenne <strong class="text-primary">3 à 5 heures par semaine</strong>
+              tout en bénéficiant d'un résultat professionnel.
+            </p>
+          </div>
+
+          <!-- Avantages rapides -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+            {[
+              { icon: '⚡', title: 'Collecte rapide', desc: 'Enlèvement à domicile ou au bureau' },
+              { icon: '💰', title: 'Tarifs transparents', desc: `Dès ${service.prixMin}€, crédit impôt possible` },
+              { icon: '⭐', title: 'Prestataires vérifiés', desc: 'Avis clients contrôlés' },
+              { icon: '🔒', title: 'Sans engagement', desc: 'Devis gratuit, commande unique possible' },
+            ].map(item => (
+              <div class="flex gap-4 p-4 rounded-xl bg-surface">
+                <span class="text-2xl">{item.icon}</span>
+                <div>
+                  <div class="font-semibold text-primary text-sm mb-0.5">{item.title}</div>
+                  <div class="text-text-muted text-xs">{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Formulaire sidebar -->
+        <div class="lg:col-span-1">
+          <div class="sticky top-24">
+            <DevisForm serviceSlug={service.slug} villeSlug={ville.slug} />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPARATIF COMPLET ─────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby="comparatif-title">
+    <div class="container-site">
+      <h2 id="comparatif-title" class="section-title mb-2">
+        Comparatif — {service.nom} à {ville.nom}
+      </h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 overflow-x-auto rounded-2xl shadow-soft border border-pearl-200">
+        <table class="w-full text-sm" aria-label={`Comparatif ${service.nom} ${ville.nom}`}>
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4 font-semibold" scope="col">Solution</th>
+              <th class="text-center p-4 font-semibold" scope="col">Prix estimé</th>
+              <th class="text-center p-4 font-semibold hidden md:table-cell" scope="col">Délai</th>
+              <th class="text-center p-4 font-semibold hidden md:table-cell" scope="col">Livraison</th>
+              <th class="text-left p-4 font-semibold hidden lg:table-cell" scope="col">Points forts</th>
+              <th class="text-center p-4 font-semibold" scope="col">Note</th>
+              <th class="text-center p-4 font-semibold" scope="col">Devis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRESTATAIRES.map((p, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4">
+                  <div class="font-semibold text-primary">{p.nom}</div>
+                  <div class="text-xs text-text-muted">{p.type === 'app' ? 'Application' : p.type === 'physique' ? 'Boutique' : 'Service à domicile'}</div>
+                </td>
+                <td class="p-4 text-center text-xs font-medium text-primary">{p.prixMoyen}</td>
+                <td class="p-4 text-center hidden md:table-cell">
+                  <span class:list={['badge', p.type === 'app' ? 'badge-success' : p.type === 'physique' ? 'badge-navy' : 'badge-premium']}>
+                    {p.type === 'app' ? '24-48h' : p.type === 'physique' ? '2-3j' : 'Flexible'}
+                  </span>
+                </td>
+                <td class="p-4 text-center hidden md:table-cell text-lg">
+                  {p.type !== 'physique' ? '✅' : '❌'}
+                </td>
+                <td class="p-4 hidden lg:table-cell">
+                  <ul class="space-y-1">
+                    {p.avantages.slice(0, 2).map(a => (
+                      <li class="text-xs text-text-muted flex gap-1"><span class="text-secondary font-bold">✓</span>{a}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td class="p-4 text-center">
+                  <span class="text-xl font-display font-bold text-secondary">{p.noteMoyenne}</span>
+                  <span class="text-xs text-text-muted">/5</span>
+                </td>
+                <td class="p-4 text-center">
+                  <a href="#devis" class="btn-primary btn-sm">Devis →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── AUTRES SERVICES ───────────────────────────────────── -->
+  <section class="section">
+    <div class="container-site">
+      <h2 class="section-title mb-2">Autres services à {ville.nom}</h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        {SERVICES.filter(s => s.slug !== service.slug).map(s => (
+          <a
+            href={`/${s.slug}/${ville.slug}/`}
+            class="card p-4 text-center hover:border-secondary hover:shadow-soft transition-all duration-200 group"
+          >
+            <div class="text-xs font-medium text-primary group-hover:text-secondary transition-colors">
+              {s.nom}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ──────────────────────────────────────────────── -->
+  <section id="devis" class="section-muted" aria-labelledby="faq-page-title">
+    <div class="container-site max-w-3xl">
+      <h2 id="faq-page-title" class="section-title mb-2">
+        FAQ — {service.nom} à {ville.nom}
+      </h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 space-y-4">
+        {faq.map(item => (
+          <details class="card">
+            <summary class="flex items-center justify-between p-6 cursor-pointer list-none font-semibold text-primary hover:text-secondary transition-colors">
+              <span>{item.q}</span>
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+            <div class="px-6 pb-6 text-text-muted text-sm leading-relaxed border-t border-pearl-200 pt-4">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <!-- Devis en bas de page -->
+      <div class="mt-12">
+        <DevisForm serviceSlug={service.slug} villeSlug={ville.slug} />
+      </div>
+    </div>
+  </section>
+
+</PageLayout>

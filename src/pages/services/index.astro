@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SERVICES } from '../../lib/data/services';
+---
+
+<BaseLayout
+  title="Services de Pressing & Repassage à Domicile — PressingDomicile.fr"
+  description="Découvrez tous nos services : pressing à domicile, repassage, blanchisserie pickup, nettoyage à sec, détachage et entretien de costumes. Devis gratuit."
+  canonical="https://pressing-domicile.fr/services/"
+>
+
+  <section class="hero-gradient text-white py-14">
+    <div class="container-site">
+      <h1 class="page-title text-white mb-4">Nos services</h1>
+      <p class="text-white/80 text-lg max-w-2xl">
+        Du pressing express à l'entretien de vos pièces les plus précieuses — tous vos besoins couverts, avec collecte à domicile.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {SERVICES.map(service => (
+          <a href={`/services/${service.slug}/`} class="card-hover p-8 group">
+            <h2 class="font-display text-xl font-bold text-primary mb-3 group-hover:text-secondary transition-colors">
+              {service.nom}
+            </h2>
+            <p class="text-text-muted text-sm leading-relaxed mb-6">{service.description}</p>
+            <div class="flex items-center justify-between">
+              <span class="badge-premium">{service.prixMin}€ – {service.prixMax}€</span>
+              <span class="text-secondary text-sm font-medium group-hover:underline">Comparer →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

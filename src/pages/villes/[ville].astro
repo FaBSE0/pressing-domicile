@@ -1,0 +1,188 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import DevisForm from '../../components/forms/DevisForm.astro';
+import { VILLES } from '../../lib/data/villes';
+import { SERVICES } from '../../lib/data/services';
+import { PRESTATAIRES } from '../../lib/data/prestataires';
+import { getVilleMeta } from '../../lib/seo/meta';
+import { formatVillePrep } from '../../lib/utils/format';
+
+export function getStaticPaths() {
+  return VILLES.map(ville => ({
+    params: { ville: ville.slug },
+    props: { ville },
+  }));
+}
+
+const { ville } = Astro.props;
+const meta = getVilleMeta(ville);
+
+const faqLocale = [
+  {
+    q: `Quels services de pressing sont disponibles ${formatVillePrep(ville.nom)} ?`,
+    a: `${formatVillePrep(ville.nom)}, vous trouverez du pressing à domicile avec collecte, du repassage à domicile, de la blanchisserie pickup et du nettoyage à sec. Les grandes plateformes comme Washapp et Presso couvrent ${ville.nom}.`,
+  },
+  {
+    q: `Quel est le délai de livraison pour un pressing ${formatVillePrep(ville.nom)} ?`,
+    a: `Les services de collecte à domicile ${formatVillePrep(ville.nom)} proposent généralement une livraison sous 24 à 48h. Washapp propose même une collecte en 2h dans certains secteurs.`,
+  },
+  {
+    q: `Est-ce qu'une repasseuse à domicile ${formatVillePrep(ville.nom)} revient moins cher ?`,
+    a: `Avec le crédit d'impôt CESU de 50%, une repasseuse ${formatVillePrep(ville.nom)} à 12€/h ne vous coûte que 6€/h net. C'est souvent la solution la plus économique pour un besoin régulier.`,
+  },
+];
+
+const localSchema = {
+  name: `Pressing & Repassage à Domicile ${ville.nom}`,
+  '@type': 'LocalBusiness',
+  description: meta.description,
+  areaServed: {
+    '@type': 'City',
+    name: ville.nom,
+  },
+  url: meta.canonical,
+};
+
+const faqSchema = {
+  mainEntity: faqLocale.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<PageLayout
+  title={meta.title}
+  description={meta.description}
+  canonical={meta.canonical}
+  heroTitle={`Pressing & repassage à domicile à ${ville.nom}`}
+  heroSubtitle={`Comparez les meilleurs services de pressing et repassage ${formatVillePrep(ville.nom)}. Devis gratuit, collecte rapide.`}
+  heroBadge={`📍 ${ville.nom} (${ville.departement})`}
+  breadcrumbs={[
+    { label: 'Accueil', href: '/' },
+    { label: 'Villes', href: '/villes/' },
+    { label: ville.nom, href: `/villes/${ville.slug}/` },
+  ]}
+  schema={[
+    { type: 'LocalBusiness', data: localSchema },
+    { type: 'FAQPage', data: faqSchema },
+  ]}
+>
+
+  <!-- ── SERVICES DISPONIBLES ──────────────────────────────────── -->
+  <section class="section" aria-labelledby="services-ville-title">
+    <div class="container-site">
+      <h2 id="services-ville-title" class="section-title mb-2">
+        Services disponibles à {ville.nom}
+      </h2>
+      <span class="accent-line"></span>
+      <p class="section-subtitle mb-10">
+        Choisissez votre service et comparez les prestataires {formatVillePrep(ville.nom)}.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {SERVICES.map(service => (
+          <a href={`/${service.slug}/${ville.slug}/`} class="card-hover p-6 group">
+            <h3 class="font-display font-semibold text-primary mb-2 group-hover:text-secondary transition-colors">
+              {service.nom}
+            </h3>
+            <p class="text-text-muted text-sm mb-4 leading-relaxed">{service.description}</p>
+            <div class="flex items-center justify-between">
+              <span class="badge-premium">{service.prixMin}€ – {service.prixMax}€</span>
+              <span class="text-secondary text-sm font-medium group-hover:underline">Voir →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPARATIF ──────────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby="comparatif-ville-title">
+    <div class="container-site">
+      <h2 id="comparatif-ville-title" class="section-title mb-2">
+        Comparatif des prestataires à {ville.nom}
+      </h2>
+      <span class="accent-line"></span>
+      <div class="overflow-x-auto rounded-2xl shadow-soft border border-pearl-200 mt-8">
+        <table class="w-full text-sm" aria-label={`Comparatif pressing ${ville.nom}`}>
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4 font-semibold" scope="col">Prestataire</th>
+              <th class="text-left p-4 font-semibold hidden md:table-cell" scope="col">Type</th>
+              <th class="text-center p-4 font-semibold" scope="col">Prix</th>
+              <th class="text-left p-4 font-semibold hidden lg:table-cell" scope="col">Avantages</th>
+              <th class="text-center p-4 font-semibold" scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRESTATAIRES.map((p, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4 font-semibold text-primary">{p.nom}</td>
+                <td class="p-4 hidden md:table-cell">
+                  <span class:list={[
+                    'badge',
+                    p.type === 'app'       ? 'badge-success' :
+                    p.type === 'physique'  ? 'badge-navy' :
+                    'badge-premium',
+                  ]}>
+                    {p.type === 'app' ? 'Application' : p.type === 'physique' ? 'Boutique' : 'Particulier'}
+                  </span>
+                </td>
+                <td class="p-4 text-center text-text-muted text-xs">{p.prixMoyen}</td>
+                <td class="p-4 hidden lg:table-cell">
+                  <ul class="space-y-1">
+                    {p.avantages.slice(0, 2).map(a => (
+                      <li class="text-xs text-text-muted flex gap-1"><span class="text-secondary">✓</span>{a}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td class="p-4 text-center">
+                  <span class="font-bold text-secondary">{p.noteMoyenne}</span>
+                  <span class="text-text-muted text-xs">/5</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DEVIS ────────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="devis-ville-title">
+    <div class="container-site max-w-2xl">
+      <h2 id="devis-ville-title" class="section-title text-center mb-2">
+        Devis gratuit à {ville.nom}
+      </h2>
+      <span class="accent-line mx-auto"></span>
+      <div class="mt-8">
+        <DevisForm villeSlug={ville.slug} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ──────────────────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby="faq-ville-title">
+    <div class="container-site max-w-3xl">
+      <h2 id="faq-ville-title" class="section-title mb-2">FAQ — Pressing à {ville.nom}</h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 space-y-4">
+        {faqLocale.map((item, i) => (
+          <details class="card">
+            <summary class="flex items-center justify-between p-6 cursor-pointer list-none font-semibold text-primary hover:text-secondary transition-colors">
+              <span>{item.q}</span>
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+            <div class="px-6 pb-6 text-text-muted text-sm leading-relaxed border-t border-pearl-200 pt-4">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</PageLayout>

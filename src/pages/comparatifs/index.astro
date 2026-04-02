@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const comparatifs = [
+  {
+    href: '/comparatifs/washapp-vs-presso/',
+    title: 'Washapp vs Presso',
+    desc: 'Les deux leaders face à face : tarifs, délais, couverture. Qui gagne ?',
+    badge: '⚔️ Le plus consulté',
+  },
+  {
+    href: '/comparatifs/pressing-vs-cesu/',
+    title: 'Pressing à domicile vs CESU',
+    desc: 'Application ou repasseuse indépendante ? Coût réel, avantages fiscaux, praticité.',
+    badge: '💰 Économies',
+  },
+  {
+    href: '/comparatifs/repasseuse-vs-application/',
+    title: 'Repasseuse à domicile vs application',
+    desc: 'Service personnalisé vs digital : quel choix selon vos besoins ?',
+    badge: '🏠 Pratique',
+  },
+];
+---
+
+<BaseLayout
+  title="Comparatifs Pressing & Repassage à Domicile — Washapp, Presso, CESU"
+  description="Comparez Washapp, Presso, pressing traditionnel et CESU. Tarifs, délais, qualité — trouvez la meilleure solution pour votre pressing à domicile."
+  canonical="https://pressing-domicile.fr/comparatifs/"
+>
+
+  <section class="hero-gradient text-white py-14">
+    <div class="container-site">
+      <h1 class="page-title text-white mb-4">Comparatifs</h1>
+      <p class="text-white/80 text-lg max-w-2xl">
+        Des analyses complètes et indépendantes pour choisir le meilleur service selon votre situation.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site max-w-4xl">
+      <div class="space-y-6">
+        {comparatifs.map(c => (
+          <a href={c.href} class="card-hover p-8 flex flex-col sm:flex-row gap-6 items-start group">
+            <div class="flex-1">
+              <span class="badge-premium mb-3">{c.badge}</span>
+              <h2 class="font-display text-xl font-bold text-primary mb-2 group-hover:text-secondary transition-colors">
+                {c.title}
+              </h2>
+              <p class="text-text-muted text-sm">{c.desc}</p>
+            </div>
+            <div class="shrink-0">
+              <span class="btn-outline btn-sm">Lire →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

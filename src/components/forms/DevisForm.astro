@@ -1,0 +1,189 @@
+---
+interface Props {
+  serviceSlug?: string;
+  villeSlug?: string;
+  compact?: boolean;
+}
+
+const { serviceSlug, villeSlug, compact = false } = Astro.props;
+
+import { SERVICES } from '../../lib/data/services';
+import { VILLES } from '../../lib/data/villes';
+---
+
+<div class:list={['card-premium', compact ? 'p-6' : 'p-8 md:p-10']}>
+  {!compact && (
+    <div class="mb-8">
+      <span class="badge-premium mb-3">Devis 100% gratuit</span>
+      <h2 class="font-display text-2xl font-bold text-primary mb-2">
+        Obtenez votre devis en 2 minutes
+      </h2>
+      <p class="text-text-muted text-sm">Sans engagement · Réponse sous 24h · Confidentiel</p>
+    </div>
+  )}
+
+  <form
+    id="devis-form"
+    name="devis"
+    method="POST"
+    action="/merci/"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    class="space-y-5"
+    novalidate
+  >
+    <!-- Honeypot anti-spam -->
+    <input type="hidden" name="form-name" value="devis" />
+    <p class="hidden" aria-hidden="true">
+      <label>Ne pas remplir : <input name="bot-field" /></label>
+    </p>
+
+    <div class:list={[compact ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-5']}>
+      <!-- Prénom -->
+      <div>
+        <label class="label" for="prenom">Prénom *</label>
+        <input
+          class="input"
+          type="text"
+          id="prenom"
+          name="prenom"
+          placeholder="Marie"
+          required
+          autocomplete="given-name"
+        />
+      </div>
+
+      <!-- Nom -->
+      <div>
+        <label class="label" for="nom">Nom *</label>
+        <input
+          class="input"
+          type="text"
+          id="nom"
+          name="nom"
+          placeholder="Dupont"
+          required
+          autocomplete="family-name"
+        />
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div>
+      <label class="label" for="email">Email *</label>
+      <input
+        class="input"
+        type="email"
+        id="email"
+        name="email"
+        placeholder="marie@exemple.fr"
+        required
+        autocomplete="email"
+      />
+    </div>
+
+    <!-- Téléphone -->
+    <div>
+      <label class="label" for="telephone">Téléphone</label>
+      <input
+        class="input"
+        type="tel"
+        id="telephone"
+        name="telephone"
+        placeholder="06 xx xx xx xx"
+        autocomplete="tel"
+      />
+    </div>
+
+    <!-- Code postal / Ville -->
+    <div>
+      <label class="label" for="code-postal">Code postal *</label>
+      <input
+        class="input"
+        type="text"
+        id="code-postal"
+        name="code-postal"
+        placeholder="75001"
+        pattern="[0-9]{5}"
+        required
+        autocomplete="postal-code"
+      />
+    </div>
+
+    <!-- Service -->
+    <div>
+      <label class="label" for="service">Service souhaité *</label>
+      <select class="input" id="service" name="service" required>
+        <option value="" disabled selected>Choisissez un service...</option>
+        {SERVICES.map(s => (
+          <option value={s.slug} selected={s.slug === serviceSlug}>
+            {s.nom}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <!-- Message -->
+    {!compact && (
+      <div>
+        <label class="label" for="message">Détails de votre demande</label>
+        <textarea
+          class="input min-h-[100px] resize-y"
+          id="message"
+          name="message"
+          placeholder="Nombre de pièces, fréquence souhaitée, contraintes particulières..."
+          rows="4"
+        ></textarea>
+      </div>
+    )}
+
+    <!-- Consentement RGPD -->
+    <div class="flex gap-3">
+      <input
+        type="checkbox"
+        id="rgpd"
+        name="rgpd"
+        required
+        class="mt-1 w-4 h-4 rounded border-pearl-300 accent-secondary"
+      />
+      <label for="rgpd" class="text-xs text-text-muted leading-relaxed">
+        J'accepte que mes données soient utilisées pour me recontacter dans le cadre de ma demande de devis.
+        <a href="/politique-confidentialite/" class="underline hover:text-primary">Politique de confidentialité</a>
+      </label>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn-primary w-full btn-lg justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      Recevoir mon devis gratuit
+    </button>
+
+    <p class="text-center text-xs text-text-muted">
+      🔒 Vos données sont sécurisées · Aucun engagement · Gratuit
+    </p>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('devis-form') as HTMLFormElement | null;
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      const requiredFields = form.querySelectorAll('[required]');
+      let valid = true;
+      requiredFields.forEach((field) => {
+        const input = field as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+        if (!input.value.trim()) {
+          valid = false;
+          input.classList.add('input-error');
+          input.addEventListener('input', () => input.classList.remove('input-error'), { once: true });
+        }
+      });
+      if (!valid) {
+        e.preventDefault();
+        form.querySelector('.input-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
+</script>

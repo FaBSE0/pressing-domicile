@@ -1,0 +1,121 @@
+---
+import { VILLES } from '../../lib/data/villes';
+import { SERVICES } from '../../lib/data/services';
+
+const topVilles   = VILLES.slice(0, 10);
+const comparatifs = [
+  { label: 'Washapp vs Presso',          href: '/comparatifs/washapp-vs-presso/' },
+  { label: 'Pressing vs CESU',           href: '/comparatifs/pressing-vs-cesu/' },
+  { label: 'Repasseuse domicile vs app', href: '/comparatifs/repasseuse-vs-application/' },
+  { label: 'Meilleur pressing Paris',    href: '/pressing-a-domicile/paris/' },
+];
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="bg-primary text-white mt-auto" aria-label="Pied de page">
+
+  <!-- Top footer -->
+  <div class="container-site py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+      <!-- Brand -->
+      <div class="lg:col-span-1">
+        <a href="/" class="flex items-center gap-2 mb-4 group" aria-label="Accueil">
+          <div class="w-8 h-8 bg-secondary/20 rounded-lg flex items-center justify-center group-hover:bg-secondary/30 transition-colors">
+            <svg class="w-4 h-4 text-secondary" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-white text-lg">PressingDomicile<span class="text-secondary">.fr</span></span>
+        </a>
+        <p class="text-pearl-400 text-sm leading-relaxed max-w-xs">
+          Le comparateur de référence pour le pressing et repassage à domicile en France. Devis gratuit, livraison disponible.
+        </p>
+        <div class="mt-6 flex gap-3">
+          <a href="/devis/" class="btn-secondary btn-sm">Devis gratuit</a>
+        </div>
+      </div>
+
+      <!-- Villes -->
+      <div>
+        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Top villes</h3>
+        <ul class="space-y-2">
+          {topVilles.map(ville => (
+            <li>
+              <a
+                href={`/villes/${ville.slug}/`}
+                class="text-pearl-400 text-sm hover:text-secondary transition-colors"
+              >
+                Pressing à {ville.nom}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/villes/" class="text-secondary text-sm font-medium hover:text-champagne-400 transition-colors">
+              → Toutes les villes
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Services -->
+      <div>
+        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Services</h3>
+        <ul class="space-y-2">
+          {SERVICES.map(service => (
+            <li>
+              <a
+                href={`/services/${service.slug}/`}
+                class="text-pearl-400 text-sm hover:text-secondary transition-colors"
+              >
+                {service.nom}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <h3 class="font-semibold text-white mt-6 mb-4 text-sm uppercase tracking-wider">Comparatifs</h3>
+        <ul class="space-y-2">
+          {comparatifs.map(c => (
+            <li>
+              <a href={c.href} class="text-pearl-400 text-sm hover:text-secondary transition-colors">
+                {c.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Légal + Contact -->
+      <div>
+        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Informations</h3>
+        <ul class="space-y-2">
+          <li><a href="/a-propos/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">À propos</a></li>
+          <li><a href="/contact/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">Contact</a></li>
+          <li><a href="/blog/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">Blog</a></li>
+        </ul>
+        <h3 class="font-semibold text-white mt-6 mb-4 text-sm uppercase tracking-wider">Légal</h3>
+        <ul class="space-y-2">
+          <li><a href="/mentions-legales/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">Mentions légales</a></li>
+          <li><a href="/cgu/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">CGU</a></li>
+          <li><a href="/politique-confidentialite/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">Politique de confidentialité</a></li>
+          <li><a href="/cookies/" class="text-pearl-400 text-sm hover:text-secondary transition-colors">Gestion des cookies</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-white/10">
+    <div class="container-site py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-pearl-500 text-xs">
+        © {currentYear} PressingDomicile.fr — Tous droits réservés
+      </p>
+      <p class="text-pearl-600 text-xs">
+        Comparateur indépendant — Devis sans engagement
+      </p>
+    </div>
+  </div>
+
+</footer>

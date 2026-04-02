@@ -1,0 +1,93 @@
+---
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import SchemaOrg from '../components/seo/SchemaOrg.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  schema?: { type: string; data: Record<string, unknown> }[];
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogImage = 'https://pressing-domicile.fr/og-default.jpg',
+  noindex = false,
+  schema = [],
+} = Astro.props;
+
+const canonicalUrl = canonical ?? `https://pressing-domicile.fr${Astro.url.pathname}`;
+const fullTitle    = title.includes('PressingDomicile') ? title : `${title} | PressingDomicile.fr`;
+
+const orgSchema = {
+  '@type': 'Organization',
+  name: 'PressingDomicile.fr',
+  url: 'https://pressing-domicile.fr',
+  logo: 'https://pressing-domicile.fr/logo.png',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    availableLanguage: 'French',
+  },
+};
+---
+
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <!-- SEO -->
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content={canonicalUrl} />
+    <meta property="og:title"       content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image"       content={ogImage} />
+    <meta property="og:locale"      content="fr_FR" />
+    <meta property="og:site_name"   content="PressingDomicile.fr" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image"       content={ogImage} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon"          href="/apple-touch-icon.png" />
+
+    <!-- Fonts (preconnect) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Schema.org Organization -->
+    <SchemaOrg type="Organization" data={orgSchema} />
+
+    <!-- Schémas additionnels passés en props -->
+    {schema.map(s => (
+      <SchemaOrg type={s.type as any} data={s.data} />
+    ))}
+  </head>
+
+  <body class="flex flex-col min-h-screen bg-background">
+    <Header />
+    <main class="flex-1" id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

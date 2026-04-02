@@ -1,0 +1,183 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import DevisForm from '../../components/forms/DevisForm.astro';
+import { SERVICES } from '../../lib/data/services';
+import { VILLES } from '../../lib/data/villes';
+import { PRESTATAIRES } from '../../lib/data/prestataires';
+import { getServiceMeta } from '../../lib/seo/meta';
+
+export function getStaticPaths() {
+  return SERVICES.map(service => ({
+    params: { service: service.slug },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const meta = getServiceMeta(service);
+
+const faq = [
+  {
+    q: `Quel est le prix moyen pour du ${service.nom.toLowerCase()} ?`,
+    a: `Le tarif pour du ${service.nom.toLowerCase()} varie entre ${service.prixMin}€ et ${service.prixMax}€ selon le prestataire, la ville et la complexité. Remplissez notre formulaire pour obtenir un devis précis.`,
+  },
+  {
+    q: `Comment fonctionne la collecte pour le ${service.nom.toLowerCase()} ?`,
+    a: `Les services à domicile proposent généralement une collecte à votre domicile ou au bureau, selon vos disponibilités. Vous planifiez un créneau, le prestataire récupère vos vêtements et vous les livre après traitement.`,
+  },
+  {
+    q: `Dans quelles villes est disponible ce service ?`,
+    a: `Ce service est disponible dans les 30 plus grandes villes françaises via notre réseau de prestataires partenaires. Saisissez votre code postal pour vérifier la disponibilité dans votre secteur.`,
+  },
+  {
+    q: `Quels vêtements peut-on confier pour du ${service.nom.toLowerCase()} ?`,
+    a: `La plupart des prestataires acceptent chemises, pantalons, robes, vestes, costumes et linge de maison. Certains matières délicates (soie, cachemire) font l'objet d'un tarif spécifique.`,
+  },
+];
+
+const faqSchema = {
+  mainEntity: faq.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<PageLayout
+  title={meta.title}
+  description={meta.description}
+  canonical={meta.canonical}
+  heroTitle={`${service.nom} en France`}
+  heroSubtitle={`${service.description}. Comparez les meilleurs prestataires, consultez les tarifs et obtenez un devis gratuit.`}
+  heroBadge="🇫🇷 Top 30 villes"
+  breadcrumbs={[
+    { label: 'Accueil',   href: '/' },
+    { label: 'Services',  href: '/services/' },
+    { label: service.nom, href: `/services/${service.slug}/` },
+  ]}
+  schema={[{ type: 'FAQPage', data: faqSchema }]}
+>
+
+  <!-- ── DESCRIPTION ─────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container-site max-w-4xl">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="md:col-span-2">
+          <h2 class="section-title mb-4">Qu'est-ce que le {service.nom.toLowerCase()} ?</h2>
+          <span class="accent-line"></span>
+          <p class="text-text-muted leading-relaxed mb-6">{service.description}</p>
+          <div class="flex gap-4 flex-wrap">
+            <div class="card p-5 flex-1 min-w-[140px]">
+              <div class="text-2xl font-display font-bold text-secondary mb-1">{service.prixMin}€</div>
+              <div class="text-xs text-text-muted">Prix minimum</div>
+            </div>
+            <div class="card p-5 flex-1 min-w-[140px]">
+              <div class="text-2xl font-display font-bold text-secondary mb-1">{service.prixMax}€</div>
+              <div class="text-xs text-text-muted">Prix maximum</div>
+            </div>
+            <div class="card p-5 flex-1 min-w-[140px]">
+              <div class="text-2xl font-display font-bold text-secondary mb-1">24h</div>
+              <div class="text-xs text-text-muted">Délai moyen</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <DevisForm serviceSlug={service.slug} compact />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VILLES ──────────────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby={`villes-${service.slug}-title`}>
+    <div class="container-site">
+      <h2 id={`villes-${service.slug}-title`} class="section-title mb-2">
+        {service.nom} par ville
+      </h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {VILLES.map(ville => (
+          <a
+            href={`/${service.slug}/${ville.slug}/`}
+            class="flex items-center justify-center px-4 py-3 rounded-xl bg-white border border-pearl-200 text-sm font-medium text-primary hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 shadow-soft"
+          >
+            {ville.nom}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPARATIF ─────────────────────────────────────────── -->
+  <section class="section" aria-labelledby={`comparatif-${service.slug}-title`}>
+    <div class="container-site">
+      <h2 id={`comparatif-${service.slug}-title`} class="section-title mb-2">
+        Comparatif pour le {service.nom.toLowerCase()}
+      </h2>
+      <span class="accent-line"></span>
+      <div class="overflow-x-auto rounded-2xl shadow-soft border border-pearl-200 mt-8">
+        <table class="w-full text-sm" aria-label={`Comparatif ${service.nom}`}>
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="text-left p-4 font-semibold" scope="col">Solution</th>
+              <th class="text-center p-4 font-semibold" scope="col">Prix estimé</th>
+              <th class="text-left p-4 font-semibold hidden md:table-cell" scope="col">Points forts</th>
+              <th class="text-left p-4 font-semibold hidden lg:table-cell" scope="col">Limites</th>
+              <th class="text-center p-4 font-semibold" scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRESTATAIRES.map((p, i) => (
+              <tr class:list={['border-t border-pearl-200', i % 2 === 0 ? 'bg-white' : 'bg-pearl-50']}>
+                <td class="p-4 font-semibold text-primary">{p.nom}</td>
+                <td class="p-4 text-center text-xs text-text-muted">{p.prixMoyen}</td>
+                <td class="p-4 hidden md:table-cell">
+                  <ul class="space-y-1">
+                    {p.avantages.slice(0, 2).map(a => (
+                      <li class="text-xs text-text-muted flex gap-1"><span class="text-secondary">✓</span>{a}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td class="p-4 hidden lg:table-cell">
+                  <ul class="space-y-1">
+                    {p.inconvenients.slice(0, 1).map(inc => (
+                      <li class="text-xs text-text-muted flex gap-1"><span class="text-red-400">×</span>{inc}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td class="p-4 text-center font-bold text-secondary">{p.noteMoyenne}/5</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ───────────────────────────────────────────────── -->
+  <section class="section-muted" aria-labelledby={`faq-${service.slug}-title`}>
+    <div class="container-site max-w-3xl">
+      <h2 id={`faq-${service.slug}-title`} class="section-title mb-2">
+        FAQ — {service.nom}
+      </h2>
+      <span class="accent-line"></span>
+      <div class="mt-8 space-y-4">
+        {faq.map(item => (
+          <details class="card">
+            <summary class="flex items-center justify-between p-6 cursor-pointer list-none font-semibold text-primary hover:text-secondary transition-colors">
+              <span>{item.q}</span>
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+            <div class="px-6 pb-6 text-text-muted text-sm leading-relaxed border-t border-pearl-200 pt-4">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</PageLayout>
